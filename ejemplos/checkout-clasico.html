@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pago - Awesome Store</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-accent: #1773b0;
+      --color-accent-dark: #105989;
+    }
+    @layer components {
+      .field {
+        @apply block w-full rounded-md border border-neutral-300 bg-white px-3 py-3 text-base text-neutral-900 placeholder:text-neutral-500 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent lg:text-sm;
+      }
+      .heading { @apply mb-4 text-xl font-semibold; }
+      .link { @apply text-accent underline underline-offset-2 hover:text-accent-dark; }
+      .option { @apply flex cursor-pointer items-center gap-3 p-4 has-checked:bg-sky-50; }
+    }
+  </style>
+</head>
+<body class="bg-white text-sm text-neutral-900 antialiased">
+
+  <header class="border-b border-neutral-200">
+    <div class="mx-auto flex max-w-[616px] items-center justify-between px-5 py-5 lg:grid lg:max-w-none lg:grid-cols-[55fr_45fr] lg:px-0">
+      <div class="lg:flex lg:justify-end lg:px-10"><div class="w-full max-w-xl"><a href="#" class="text-2xl font-semibold tracking-tight">Awesome Store</a></div></div>
+      <div class="lg:px-10"><div class="flex justify-end lg:max-w-md"><a href="#" aria-label="Volver al carrito" class="text-accent hover:text-accent-dark">
+        <svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg>
+      </a></div></div>
+    </div>
+  </header>
+
+  <div class="flex flex-col lg:grid lg:min-h-[calc(100vh-73px)] lg:grid-cols-[55fr_45fr]">
+
+    <!-- Formulario -->
+    <main class="order-2 px-5 py-8 lg:order-1 lg:flex lg:justify-end lg:px-10">
+      <div class="mx-auto w-full max-w-xl lg:mx-0">
+        <h1 class="sr-only">Pago</h1>
+
+        <!-- Pago exprés -->
+        <section aria-labelledby="express">
+          <h2 id="express" class="mb-3 text-center text-neutral-500">Pago exprés</h2>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <button type="button" class="h-12 rounded-md bg-[#5a31f4] text-base font-bold text-white hover:brightness-90">Shop Pay</button>
+            <button type="button" class="h-12 rounded-md bg-[#ffc439] text-base font-bold text-[#003087] hover:brightness-95">PayPal</button>
+            <button type="button" class="h-12 rounded-md bg-black text-base font-medium text-white hover:bg-neutral-800">Google Pay</button>
+          </div>
+          <div class="my-6 flex items-center gap-4 text-neutral-500">
+            <span class="h-px flex-1 bg-neutral-200"></span>O<span class="h-px flex-1 bg-neutral-200"></span>
+          </div>
+        </section>
+
+        <form>
+          <!-- Contacto -->
+          <section class="mb-9">
+            <div class="flex items-baseline justify-between">
+              <h2 class="heading">Contacto</h2>
+              <a href="#" class="link">Iniciar sesión</a>
+            </div>
+            <input type="email" class="field" placeholder="Correo electrónico" aria-label="Correo electrónico" autocomplete="email">
+            <label class="mt-3 flex items-center gap-2.5">
+              <input type="checkbox" class="size-4 accent-accent" checked>
+              Enviarme novedades y ofertas por correo electrónico
+            </label>
+          </section>
+
+          <!-- Entrega -->
+          <section class="mb-9">
+            <h2 class="heading">Entrega</h2>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-6">
+              <div class="relative sm:col-span-6">
+                <label for="country" class="absolute left-3 top-1.5 text-xs text-neutral-500">País / Región</label>
+                <select id="country" class="field appearance-none pb-2 pt-6" autocomplete="country-name">
+                  <option>Colombia</option>
+                  <option>México</option>
+                  <option>Perú</option>
+                  <option>Chile</option>
+                </select>
+                <svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+              <input type="text" class="field sm:col-span-3" placeholder="Nombre" aria-label="Nombre" autocomplete="given-name">
+              <input type="text" class="field sm:col-span-3" placeholder="Apellidos" aria-label="Apellidos" autocomplete="family-name">
+              <input type="text" class="field sm:col-span-6" placeholder="Dirección" aria-label="Dirección" autocomplete="address-line1">
+              <input type="text" class="field sm:col-span-6" placeholder="Casa, apartamento, etc. (opcional)" aria-label="Casa, apartamento, etc. (opcional)" autocomplete="address-line2">
+              <input type="text" class="field sm:col-span-2" placeholder="Ciudad" aria-label="Ciudad" autocomplete="address-level2">
+              <input type="text" class="field sm:col-span-2" placeholder="Departamento" aria-label="Departamento" autocomplete="address-level1">
+              <input type="text" class="field sm:col-span-2" placeholder="Código postal" aria-label="Código postal" autocomplete="postal-code">
+              <input type="tel" class="field sm:col-span-6" placeholder="Teléfono" aria-label="Teléfono" autocomplete="tel">
+            </div>
+            <label class="mt-3 flex items-center gap-2.5">
+              <input type="checkbox" class="size-4 accent-accent">
+              Guardar mi información para la próxima vez
+            </label>
+          </section>
+
+          <!-- Envío -->
+          <fieldset class="mb-9">
+            <legend class="heading">Método de envío</legend>
+            <div class="divide-y divide-neutral-300 overflow-hidden rounded-md border border-neutral-300">
+              <label class="option">
+                <input type="radio" name="shipping" class="size-4 accent-accent" checked>
+                <span class="flex-1">Estándar<span class="block text-neutral-500">3 a 5 días hábiles</span></span>
+                <span class="font-semibold">$12.000</span>
+              </label>
+              <label class="option">
+                <input type="radio" name="shipping" class="size-4 accent-accent">
+                <span class="flex-1">Exprés<span class="block text-neutral-500">1 a 2 días hábiles</span></span>
+                <span class="font-semibold">$24.000</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Pago -->
+          <fieldset class="mb-9">
+            <legend class="text-xl font-semibold">Pago</legend>
+            <p class="mb-4 mt-1 text-neutral-500">Todas las transacciones son seguras y están encriptadas.</p>
+            <div class="divide-y divide-neutral-300 overflow-hidden rounded-md border border-neutral-300">
+              <label class="option">
+                <input type="radio" name="payment" class="size-4 accent-accent" checked>
+                <span class="flex-1">Tarjeta de crédito</span>
+                <span class="flex gap-1 text-[10px] font-bold" aria-label="Visa, Mastercard y American Express">
+                  <span class="rounded border border-neutral-300 bg-white px-1.5 py-1 italic text-blue-800">VISA</span>
+                  <span class="flex items-center rounded border border-neutral-300 bg-white px-1.5"><span class="size-3 rounded-full bg-red-600"></span><span class="-ml-1 size-3 rounded-full bg-amber-400/90"></span></span>
+                  <span class="rounded border border-sky-700 bg-sky-700 px-1.5 py-1 text-white">AMEX</span>
+                </span>
+              </label>
+              <div class="grid grid-cols-2 gap-3 bg-neutral-100 p-4">
+                <div class="relative col-span-2">
+                  <input type="text" inputmode="numeric" class="field pr-10" placeholder="Número de tarjeta" aria-label="Número de tarjeta">
+                  <svg class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                </div>
+                <input type="text" inputmode="numeric" class="field" placeholder="Vencimiento (MM/AA)" aria-label="Fecha de vencimiento (MM/AA)">
+                <input type="text" inputmode="numeric" class="field" placeholder="CVV" aria-label="Código de seguridad">
+                <input type="text" class="field col-span-2" placeholder="Nombre del titular" aria-label="Nombre del titular">
+                <label class="col-span-2 flex items-center gap-2.5">
+                  <input type="checkbox" class="size-4 accent-accent" checked>
+                  Usar la dirección de envío como dirección de facturación
+                </label>
+              </div>
+              <label class="option">
+                <input type="radio" name="payment" class="size-4 accent-accent">
+                <span class="flex-1">PSE</span>
+              </label>
+              <label class="option">
+                <input type="radio" name="payment" class="size-4 accent-accent">
+                <span class="flex-1">Pago contra entrega</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button type="button" class="w-full rounded-md bg-accent py-4 text-lg font-semibold text-white hover:bg-accent-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Pagar ahora</button>
+        </form>
+
+        <footer class="mt-12 flex flex-wrap gap-x-4 gap-y-2 border-t border-neutral-200 pt-4 text-xs">
+          <a href="#" class="link">Política de reembolso</a>
+          <a href="#" class="link">Envíos</a>
+          <a href="#" class="link">Política de privacidad</a>
+          <a href="#" class="link">Términos del servicio</a>
+        </footer>
+      </div>
+    </main>
+
+    <!-- Resumen del pedido -->
+    <aside class="order-1 border-b border-neutral-200 bg-neutral-100 px-5 py-8 lg:order-2 lg:border-b-0 lg:border-l lg:px-10" aria-labelledby="summary">
+      <div class="mx-auto w-full max-w-xl lg:sticky lg:top-8 lg:mx-0 lg:max-w-md">
+        <h2 id="summary" class="heading lg:sr-only">Resumen del pedido</h2>
+
+        <ul class="space-y-4">
+          <li class="flex items-center gap-4">
+            <div class="relative shrink-0">
+              <div class="grid size-16 place-items-center rounded-lg border border-neutral-300 bg-white text-neutral-700">
+                <svg class="size-10" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6.5 4 11l2.5-1v11h11V10l2.5 1 2-4.5L16 3a4 4 0 0 1-8 0Z"/></svg>
+              </div>
+              <span class="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-neutral-600 text-xs font-medium text-white"><span class="sr-only">Cantidad: </span>1</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="font-medium">Camiseta básica de algodón</p>
+              <p class="text-xs text-neutral-500">Gris / M</p>
+            </div>
+            <p>$89.000</p>
+          </li>
+          <li class="flex items-center gap-4">
+            <div class="relative shrink-0">
+              <div class="grid size-16 place-items-center rounded-lg border border-neutral-300 bg-white text-sky-800">
+                <svg class="size-10" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15a8 8 0 0 1 16 0v1H3v-1Z"/><path d="M11 16h8c2 0 3.5.7 3.5 2H14c-1.5 0-3-.7-3-2Z"/></svg>
+              </div>
+              <span class="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-neutral-600 text-xs font-medium text-white"><span class="sr-only">Cantidad: </span>2</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="font-medium">Gorra clásica</p>
+              <p class="text-xs text-neutral-500">Azul</p>
+            </div>
+            <p>$130.000</p>
+          </li>
+        </ul>
+
+        <div class="mt-6 flex gap-3">
+          <input type="text" class="field" placeholder="Código de descuento" aria-label="Código de descuento">
+          <button type="button" class="rounded-md border border-neutral-300 bg-neutral-200 px-4 font-medium text-neutral-700 hover:bg-neutral-300">Aplicar</button>
+        </div>
+
+        <dl class="mt-6 space-y-2">
+          <div class="flex justify-between"><dt>Subtotal · 3 artículos</dt><dd>$219.000</dd></div>
+          <div class="flex justify-between"><dt>Envío</dt><dd>$12.000</dd></div>
+          <div class="flex items-baseline justify-between pt-3 text-xl font-semibold">
+            <dt>Total</dt>
+            <dd><span class="mr-2 text-xs font-normal text-neutral-500">COP</span>$231.000</dd>
+          </div>
+        </dl>
+        <p class="mt-1 text-neutral-500">Incluye $34.966 de IVA</p>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

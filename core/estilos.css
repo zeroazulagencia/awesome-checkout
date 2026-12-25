@@ -1,0 +1,61 @@
+/* Fuente de los estilos. De aquí sale dist/awesome-checkout.css con `npm run construir`.
+   Todo queda encerrado en .awco: no toca tu sitio y tu sitio casi no lo toca a él. */
+@import "tailwindcss/theme.css" theme(static);
+@source "./src";
+
+/* ---- Tu marca: cambia estos valores aquí, o desde tu CSS con .awco { --color-via: ... } ---- */
+@theme {
+  --font-sans: Overpass, system-ui, sans-serif;
+  --color-ink: #14211d;      /* texto y franja superior */
+  --color-muted: #54645e;    /* texto secundario */
+  --color-line: #cbd7d2;     /* bordes */
+  --color-via: #0b5a48;      /* color principal: botones y enlaces */
+  --color-via-dark: #073f32; /* el principal al pasar el mouse */
+  --color-via-soft: #e8f2ee; /* fondo de lo elegido */
+  --color-paper: #f2f6f4;    /* fondo del pedido y de los resultados */
+  --color-sol: #ffb81c;      /* acento: envío gratis y foco */
+  --color-alerta: #a83216;   /* errores */
+}
+
+html:has(.awco dialog[open]) { overflow: hidden; }
+
+.awco {
+  font-family: var(--font-sans); line-height: 1.5; -webkit-text-size-adjust: 100%; color: var(--color-ink); background: #fff;
+
+  /* Punto de partida igual en cualquier sitio */
+  &, & *, & ::before, & ::after, & ::backdrop { box-sizing: border-box; border: 0 solid; margin: 0; padding: 0; }
+  :where(h1, h2, h3) { font: inherit; letter-spacing: normal; color: inherit; text-transform: none; }
+  :where(a) { color: inherit; text-decoration: inherit; box-shadow: none; }
+  :where(ul) { list-style: none; }
+  :where(img, svg) { display: block; vertical-align: middle; max-width: 100%; }
+  :where(b) { font-weight: 700; }
+  :where(button, input) { font: inherit; letter-spacing: inherit; color: inherit; background: transparent; border-radius: 0; box-shadow: none; text-transform: none; appearance: none; min-height: 0; width: auto; height: auto; }
+  :where(input[type=radio]) { appearance: auto; }
+  :where(button, summary, label[for]) { cursor: pointer; }
+  :where(button) { text-align: center; }
+  :where(summary) { display: list-item; }
+  :where(dialog) { color: inherit; }
+  ::placeholder { opacity: 1; }
+  :focus-visible { outline: 3px solid var(--color-sol); outline-offset: 2px; }
+
+  .field { @apply block w-full min-w-0 rounded-lg border border-line bg-white px-3 py-3 text-base text-ink placeholder:text-muted/80 focus:border-via focus:outline-none focus:ring-2 focus:ring-via/25; }
+  .lbl { @apply mb-1.5 block text-sm font-semibold; }
+  .chip { @apply min-h-11 rounded-lg border border-line bg-white px-3.5 py-2 text-left font-semibold hover:border-via aria-pressed:border-via aria-pressed:bg-via aria-pressed:text-white; }
+  .btn { @apply w-full rounded-lg bg-via px-5 py-4 text-lg font-bold text-white hover:bg-via-dark; }
+  .link { @apply font-semibold text-via underline underline-offset-4 hover:text-via-dark; }
+  .err { @apply mt-2 font-semibold text-alerta; }
+  .res { @apply mt-2 flex min-h-11 items-center justify-between gap-3 rounded-lg bg-paper px-3.5 py-2; }
+  .sug { @apply mt-2 flex flex-wrap gap-2 empty:hidden; }
+  .hoja { @apply m-0 mt-auto max-h-[88dvh] w-full max-w-none overflow-hidden rounded-t-2xl bg-white text-ink shadow-2xl sm:m-auto sm:max-h-[80dvh] sm:max-w-md sm:rounded-2xl; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+  .hoja::backdrop { background: rgb(10 25 20 / .55); }
+  .camion { transition: left 1.1s cubic-bezier(.3,.7,.2,1); }
+  .pin { width: 34px; height: 34px; background: var(--color-via); border: 3px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: -3px 3px 8px rgb(0 0 0 / .35); }
+
+  @tailwind utilities;
+
+  .leaflet-container { font-family: inherit; z-index: 0; }
+  [hidden] { display: none !important; }
+}
+
+@starting-style { .awco dialog.hoja[open] { transform: translateY(60px); } }
+@media (prefers-reduced-motion: reduce) { .awco .hoja, .awco .camion { transition: none; } }

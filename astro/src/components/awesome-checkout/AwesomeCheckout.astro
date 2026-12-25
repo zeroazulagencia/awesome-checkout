@@ -1,0 +1,30 @@
+---
+/**
+ * El checkout como componente de Astro. No necesita React ni Vue.
+ * Las opciones de texto se pasan como propiedades. La tienda se conecta en ./tienda.js,
+ * porque las funciones no pueden viajar del servidor al navegador.
+ */
+import './awesome-checkout.css';
+import type { Opciones } from './awesome-checkout';
+
+type Props = Omit<Opciones, 'tienda' | 'alComprar'>;
+---
+
+<awesome-checkout data-opciones={JSON.stringify(Astro.props)}></awesome-checkout>
+
+<style>
+  awesome-checkout { display: block; }
+</style>
+
+<script>
+  import { montarCheckout } from './awesome-checkout.js';
+  import { alComprar, tienda } from './tienda.js';
+
+  // Como elemento propio funciona igual con o sin las transiciones de página de Astro
+  class AwesomeCheckout extends HTMLElement {
+    checkout?: { desmontar(): void };
+    connectedCallback() { this.checkout = montarCheckout(this, { ...JSON.parse(this.dataset.opciones || '{}'), tienda, alComprar }); }
+    disconnectedCallback() { this.checkout?.desmontar(); }
+  }
+  if (!customElements.get('awesome-checkout')) customElements.define('awesome-checkout', AwesomeCheckout);
+</script>

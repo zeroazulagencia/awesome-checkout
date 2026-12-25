@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pago - Awesome Store</title>
+  <!-- Letra (opcional): sin esta línea usa la del sistema -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="awesome-checkout.css">
+  <style>body { margin: 0; background: #fff; }</style>
+</head>
+<body>
+  <!-- 1. El lugar donde aparece el checkout -->
+  <div id="checkout"></div>
+
+  <!-- 2. El checkout, en un solo archivo -->
+  <script src="awesome-checkout.global.js"></script>
+
+  <!-- 3. Se enciende. Todas las opciones están en el README -->
+  <script>
+    AwesomeCheckout.montarCheckout(document.getElementById('checkout'), {
+      nombre: 'Awesome Store',
+      volver: '#' // dirección de tu tienda
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "awesome-checkout",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Checkout colombiano de una sola página. Este es el núcleo que usan todas las versiones.",
+  "main": "./dist/awesome-checkout.js",
+  "types": "./dist/awesome-checkout.d.ts",
+  "scripts": {
+    "construir": "node construir.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "esbuild": "^0.25.0",
+    "gsap": "^3.13.0",
+    "leaflet": "^1.9.4",
+    "libphonenumber-js": "^1.12.0",
+    "tailwindcss": "^4.1.0"
+  }
+}
