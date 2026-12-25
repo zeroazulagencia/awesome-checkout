@@ -2,11 +2,11 @@
  * Traduce entre el checkout y la Storefront API de Shopify. Corre solo en el servidor.
  * Shopify calcula precios, descuentos, envíos y total. Lo que devuelve sigue core/src/tiendas/contrato.md
  */
-import { CODIGOS, type Estado, type Pedido, type Producto, type Resultado } from './awesome-checkout';
+import { codigoRegion, paisShopify, type Estado, type Pedido, type Producto, type Resultado } from './awesome-checkout';
 
 /** Cambia esto según tu tienda. */
 export const AJUSTES = {
-  pais: 'CO',
+  paises: ['CO'], // a dónde vendes: ['CO', 'MX', 'ES']. Los mismos que en pagar.tsx
   gratisDesde: 0, // envío gratis desde este subtotal (pon el mismo valor que en Shopify); 0 para no mostrarlo
   textoPago: 'Terminas el pago en la página segura de Shopify.',
 };
@@ -64,13 +64,19 @@ async function mutar(consultar: Consultar, consulta: string, variables: Record<s
   return r.cart;
 }
 
-function moneda(codigo: string) {
-  const f = new Intl.NumberFormat('es-CO', { style: 'currency', currency: codigo });
-  return { prefijo: codigo === 'COP' ? '$' : `${codigo} `, decimales: codigo === 'COP' ? 0 : f.resolvedOptions().maximumFractionDigits };
+/** País del pedido, si es uno de los tuyos. */
+const pais = (codigo?: string) => (codigo && AJUSTES.paises.includes(codigo) ? codigo : AJUSTES.paises[0]);
+
+/** Símbolo, su lugar y centavos, como se escriben en ese país. */
+function moneda(codigo: string, donde: string) {
+  const idioma = `es-${donde}`, f = new Intl.NumberFormat(idioma, { style: 'currency', currency: codigo, currencyDisplay: 'narrowSymbol' });
+  const partes = f.formatToParts(1), i = partes.findIndex(x => x.type === 'integer'), simbolo = partes.findIndex(x => x.type === 'currency');
+  const texto = partes.filter(x => x.type === 'currency' || x.type === 'literal').map(x => x.value).join(''), cop = codigo === 'COP';
+  return { prefijo: simbolo < i ? (cop ? texto.trim() : texto) : '', sufijo: simbolo < i ? '' : texto, decimales: cop ? 0 : f.resolvedOptions().maximumFractionDigits, auto: !['EUR', 'USD', 'PEN'].includes(codigo), idioma };
 }
 
 /** Carrito de Shopify → estado del checkout. */
-function estado(c: any, conDestino: boolean): Estado {
+function estado(c: any, conDestino: boolean, donde: string): Estado {
   const lineas = c.lines.nodes.map((l: any) => {
     const v = l.merchandise, p = v.product, variantes = p.variants.nodes;
     return {
@@ -95,18 +101,20 @@ function estado(c: any, conDestino: boolean): Estado {
     totales: { subtotal, descuento, total: n(c.cost.totalAmount) },
     pagos: [{ id: 'shopify', nombre: 'Pago seguro', porque: AJUSTES.textoPago, boton: 'Continuar al pago' }],
     cupon: c.discountCodes.filter((d: any) => d.applicable).map((d: any) => d.code).join(', '),
-    moneda: moneda(c.cost.subtotalAmount.currencyCode),
+    moneda: moneda(c.cost.subtotalAmount.currencyCode, donde),
     gratis: AJUSTES.gratisDesde ? { desde: AJUSTES.gratisDesde, sugerido: null as Producto | null } : null,
   };
 }
 
 const VACIO: Estado = { lineas: [], envios: null, totales: { subtotal: 0, descuento: 0, total: 0 }, pagos: [], gratis: null };
 
-function direccion(d: Partial<Pedido['direccion']>, p?: Pedido['persona']) {
+function direccion(d: Partial<Pedido['direccion']>, donde: string, p?: Pedido['persona']) {
+  const s = paisShopify(donde); // Puerto Rico va como región de Estados Unidos
   return [{
     selected: true,
     address: { deliveryAddress: {
-      address1: d.linea || undefined, address2: d.extra || undefined, city: d.ciudad, provinceCode: CODIGOS[d.departamento || ''], countryCode: AJUSTES.pais,
+      address1: d.linea || undefined, address2: d.extra || undefined, city: d.ciudad, zip: d.codigoPostal || undefined,
+      provinceCode: s.region || codigoRegion(donde, d.departamento || '') || undefined, countryCode: s.pais,
       ...(p ? { firstName: p.nombre, lastName: p.apellido, phone: p.celular } : {}),
     } },
   }];
@@ -117,6 +125,7 @@ export async function atender(x: any, id: string | null, consultar: Consultar): 
   let c = id ? (await consultar(LEER, { id })).cart : null;
   if (!c) return x.accion === 'cargar' ? VACIO : Promise.reject(new Error('Tu carrito venció. Vuelve a la tienda.'));
   const hacer = async (consulta: string, variables: Record<string, unknown>) => { c = (await mutar(consultar, consulta, variables, c.id)) || c; };
+  const donde = pais(x.pedido?.direccion.pais || x.pais), countryCode = paisShopify(donde).pais;
   const antes: string[] = c.discountCodes.map((d: any) => d.code);
 
   switch (x.accion) {
@@ -132,8 +141,9 @@ export async function atender(x: any, id: string | null, consultar: Consultar): 
       break;
     }
     case 'destino':
-      if (x.destino) { await hacer(M.persona, { b: { countryCode: AJUSTES.pais } }); await hacer(M.destino, { a: direccion(x.destino) }); }
+      if (x.destino) { await hacer(M.persona, { b: { countryCode } }); await hacer(M.destino, { a: direccion(x.destino, donde) }); }
       break;
+    case 'pais': await hacer(M.persona, { b: { countryCode } }); break; // con Shopify Markets, cambia precios y moneda
     case 'envio': {
       const g = c.deliveryGroups.nodes[0];
       if (g && x.id !== 'despues') await hacer(M.envio, { o: [{ deliveryGroupId: g.id, deliveryOptionHandle: x.id }] });
@@ -141,13 +151,13 @@ export async function atender(x: any, id: string | null, consultar: Consultar): 
     }
     case 'pagar': {
       const p = x.pedido as Pedido, doc = p.persona.documento;
-      await hacer(M.persona, { b: { email: p.persona.correo, phone: p.persona.celular, countryCode: AJUSTES.pais } });
-      await hacer(M.destino, { a: direccion(p.direccion, p.persona) });
+      await hacer(M.persona, { b: { email: p.persona.correo, phone: p.persona.celular, countryCode } });
+      await hacer(M.destino, { a: direccion(p.direccion, donde, p.persona) });
       const g = c.deliveryGroups.nodes[0]; // cambiar la dirección puede borrar el envío elegido
       if (g && g.deliveryOptions.some((o: any) => o.handle === p.envio?.id)) await hacer(M.envio, { o: [{ deliveryGroupId: g.id, deliveryOptionHandle: p.envio!.id }] });
       if (doc) await hacer(M.atributos, { t: [{ key: 'Documento', value: `${doc.tipo} ${doc.numero}` }] });
       return { url: c.checkoutUrl };
     }
   }
-  return estado(c, x.accion === 'destino' ? !!x.destino : !!x.conDestino);
+  return estado(c, x.accion === 'destino' ? !!x.destino : !!x.conDestino, donde);
 }

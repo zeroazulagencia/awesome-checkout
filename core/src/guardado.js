@@ -11,8 +11,8 @@ import { abrirHoja } from './hoja.js';
 const CADA = 5, DIAS = 7; // segundos entre guardados; días antes de olvidar
 let ultimo = '', pausado = true, reloj, vuelve;
 
-const instantanea = () => JSON.stringify({ mode: S.mode, dir: S.dir, who: { ...S.who, corte: S.who.corte || partirNombre().k }, pay: S.pay, cuotas: S.cuotas, abiertos, tienda: tienda.guardar?.() });
-const hora = f => new Date(f).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+const instantanea = () => JSON.stringify({ pais: S.pais, mode: S.mode, dir: S.dir, who: { ...S.who, corte: S.who.corte || partirNombre().k }, pay: S.pay, cuotas: S.cuotas, abiertos, tienda: tienda.guardar?.() });
+const hora = f => new Date(f).toLocaleTimeString('es-' + S.pais, { hour: 'numeric', minute: '2-digit' });
 const estado = t => { const e = $('#guardadoTxt'); if (e && e.textContent !== t) e.textContent = t; };
 const avisar = t => { const b = $('#guardar'); if (!b) return; b.textContent = t; clearTimeout(vuelve); vuelve = setTimeout(() => { b.textContent = 'Guardar'; }, 2000); };
 const olvidar = () => { try { localStorage.removeItem(op.llave); } catch { /* nada que borrar */ } };
@@ -28,10 +28,12 @@ function guardar(aMano, t = Date.now()) {
 
 /** Lo que guardó el conector (el carrito de la tienda local), para pasárselo antes de cargar. */
 export const guardadoDeTienda = () => leer()?.d.tienda;
+/** El país en el que iba, si la tienda sigue entregando ahí. Se necesita antes de cargar. */
+export const recuperarPais = () => { const g = leer(), c = g && (g.d.pais || 'CO'); if (op.lista.includes(c)) S.pais = c; };
 
 /** Repone lo escrito. Devuelve cuántos campos estaban abiertos, o 0 si no hay nada. */
 export function recuperar() {
-  const g = leer(); if (!g) return 0; const d = g.d;
+  const g = leer(); if (!g || (g.d.pais || 'CO') !== S.pais) return 0; const d = g.d;
   try {
     if (S.dir[d.mode]) S.mode = d.mode;
     for (const k in S.dir) Object.assign(S.dir[k], d.dir[k]);

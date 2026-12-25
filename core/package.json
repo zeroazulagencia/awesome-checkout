@@ -3,11 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Checkout colombiano de una sola página. Este es el núcleo que usan todas las versiones.",
+  "description": "Checkout de una sola página para los 21 países de habla hispana. Este es el núcleo que usan todas las versiones.",
   "main": "./dist/awesome-checkout.js",
   "types": "./dist/awesome-checkout.d.ts",
   "scripts": {
-    "construir": "node construir.mjs"
+    "construir": "node construir.mjs",
+    "probar": "node pruebas/paises.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.1.0",

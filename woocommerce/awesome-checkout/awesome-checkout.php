@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Awesome Checkout
- * Description:       Reemplaza la página de pago de WooCommerce por un checkout colombiano de una sola página. Al desactivarlo vuelve el checkout normal.
- * Version:           1.0.0
+ * Description:       Reemplaza la página de pago de WooCommerce por un checkout de una sola página para los países de habla hispana. Al desactivarlo vuelve el checkout normal.
+ * Version:           1.1.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -20,8 +20,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const AWCO_VERSION   = '1.0.0';
+const AWCO_VERSION   = '1.1.0';
 const AWCO_DOCUMENTO = 'awesome-checkout/documento';
+const AWCO_PAISES    = array( 'AR', 'BO', 'CL', 'CO', 'CR', 'CU', 'DO', 'EC', 'ES', 'GQ', 'GT', 'HN', 'MX', 'NI', 'PA', 'PE', 'PR', 'PY', 'SV', 'UY', 'VE' );
 
 // Compatible con el almacenamiento moderno de pedidos (HPOS) y con los bloques
 add_action( 'before_woocommerce_init', function () {
@@ -65,6 +66,27 @@ function awco_pagos() {
 	return array_values( apply_filters( 'awesome_checkout_pagos', $pagos ) );
 }
 
+/** Países de habla hispana a los que vendes y envías. El de tu tienda va primero. */
+function awco_paises() {
+	$paises = WC()->countries;
+	$lista  = array_values( array_intersect( AWCO_PAISES, array_keys( $paises->get_allowed_countries() ), array_keys( $paises->get_shipping_countries() ) ) );
+	$base   = $paises->get_base_country();
+	return in_array( $base, $lista, true ) ? array_values( array_unique( array_merge( array( $base ), $lista ) ) ) : $lista;
+}
+
+/** El checkout solo pide código postal en España, México y Puerto Rico: en los demás deja de ser obligatorio. Tampoco la región donde WooCommerce no tiene lista. */
+add_filter( 'woocommerce_get_country_locale', function ( $locales ) {
+	foreach ( AWCO_PAISES as $pais ) {
+		if ( ! in_array( $pais, array( 'ES', 'MX', 'PR' ), true ) ) {
+			$locales[ $pais ]['postcode']['required'] = false;
+		}
+		if ( in_array( $pais, array( 'CU', 'GQ', 'PR' ), true ) ) {
+			$locales[ $pais ]['state']['required'] = false;
+		}
+	}
+	return $locales;
+} );
+
 /** ¿Esta visita debe ver Awesome Checkout? Si algo no encaja, WooCommerce sigue como siempre. */
 function awco_activo() {
 	static $activo = null;
@@ -75,15 +97,15 @@ function awco_activo() {
 		&& ! is_wc_endpoint_url() // "pedido recibido" y "pagar pedido" quedan igual
 		&& WC()->cart && ! WC()->cart->is_empty()
 		&& ( is_user_logged_in() || ! WC()->checkout()->is_registration_required() )
-		&& in_array( 'CO', array_keys( WC()->countries->get_allowed_countries() ), true )
+		&& awco_paises()
 		&& awco_pagos();
 	$activo = (bool) apply_filters( 'awesome_checkout_activo', $activo );
 	return $activo;
 }
 
-/** Mínimo para envío gratis en Colombia, tomado de tus zonas de envío. 0 si no hay. */
-function awco_gratis_desde() {
-	$zona = WC_Shipping_Zones::get_zone_matching_package( array( 'destination' => array( 'country' => 'CO', 'state' => '', 'postcode' => '' ) ) );
+/** Mínimo para envío gratis en un país, tomado de tus zonas de envío. 0 si no hay. */
+function awco_gratis_desde( $pais ) {
+	$zona = WC_Shipping_Zones::get_zone_matching_package( array( 'destination' => array( 'country' => $pais, 'state' => '', 'postcode' => '' ) ) );
 	foreach ( $zona->get_shipping_methods( true ) as $metodo ) {
 		if ( 'free_shipping' === $metodo->id && in_array( $metodo->requires, array( 'min_amount', 'either' ), true ) ) {
 			return (float) $metodo->min_amount;
@@ -110,7 +132,9 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'awesome-checkout', $url . 'awesome-checkout.css', array(), AWCO_VERSION );
 	wp_enqueue_script( 'awesome-checkout', $url . 'awesome-checkout.global.js', array(), AWCO_VERSION, true );
 
+	$paises   = awco_paises();
 	$opciones = apply_filters( 'awesome_checkout_opciones', array(
+		'paises' => $paises,
 		'nombre' => get_bloginfo( 'name' ),
 		'volver' => wc_get_page_permalink( 'shop' ),
 	) );
@@ -119,7 +143,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		'nonce'        => wp_create_nonce( 'wc_store_api' ),
 		'pagos'        => awco_pagos(),
 		'dias'         => (object) apply_filters( 'awesome_checkout_dias', array() ),
-		'gratisDesde'  => awco_gratis_desde(),
+		'gratisDesde'  => (object) array_filter( array_combine( $paises, array_map( 'awco_gratis_desde', $paises ) ) ),
 		'conImpuestos' => WC()->cart->display_prices_including_tax(),
 		'documento'    => function_exists( 'woocommerce_register_additional_checkout_field' ) ? AWCO_DOCUMENTO : '',
 	);

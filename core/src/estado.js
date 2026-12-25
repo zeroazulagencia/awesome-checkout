@@ -17,12 +17,13 @@ export function iniciarEstado(raiz, opciones) {
   control = new AbortController(); senal = control.signal; cola = Promise.resolve();
   R = raiz; op = opciones; tienda = opciones.tienda; T = null;
   S = {
+    pais: op.paisInicial, // código del país de la entrega
     mode: op.modo === 'mapa' ? 'mapa' : 'escribir',
     dir: {
-      mapa: { line: '', city: '', dept: '', extra: '', typed: false, lat: null, lng: null },
+      mapa: { line: '', city: '', dept: '', extra: '', cp: '', typed: false, lat: null, lng: null },
       escribir: { texto: '', city: '', dept: '', manual: false, auto: '', p: null }
     },
-    who: { name: '', corte: 0, pais: '', phone: '', doc: '', tipo: 'CC', tipoFijo: false, email: '' },
+    who: { name: '', corte: 0, pais: '', phone: '', doc: '', tipo: '', tipoFijo: false, email: '' },
     pay: '', cuotas: 1,
     quitado: null // último producto quitado, para poder deshacer
   };

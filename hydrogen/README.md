@@ -25,10 +25,11 @@ La página sale dentro del encabezado y el pie de tu sitio. Si prefieres los tuy
 
 En `app/awesome-checkout/shopify.ts`:
 
+- `paises`: a dónde vendes, por ejemplo `['CO', 'MX']`. Pon los mismos en `pagar.tsx`.
 - `gratisDesde`: el mismo mínimo de envío gratis que tienes en Shopify.
 - `textoPago`: la frase antes del botón.
 
-La tienda debe vender a Colombia. El documento queda en el pedido como el atributo "Documento".
+Esos países deben estar activos en los mercados de tu tienda. El documento queda en el pedido como el atributo "Documento".
 
 ## Publicar en Oxygen
 

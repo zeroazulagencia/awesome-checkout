@@ -1,6 +1,6 @@
 # Awesome Checkout
 
-Checkout colombiano de una sola página. La persona escribe la dirección como le salga y el checkout la ordena; cada campo aparece cuando el anterior está listo.
+Checkout de una sola página para los 21 países de habla hispana. La persona escribe la dirección como le salga y el checkout la ordena; cada campo aparece cuando el anterior está listo.
 
 ## Elige tu versión
 
@@ -13,6 +13,20 @@ Checkout colombiano de una sola página. La persona escribe la dirección como l
 | [astro](astro/README.md) | Astro | `<AwesomeCheckout />` |
 | [woocommerce](woocommerce/README.md) | WordPress | Plugin |
 | [hydrogen](hydrogen/README.md) | Shopify Hydrogen y Oxygen | Una carpeta y dos rutas |
+
+## Países
+
+Argentina, Bolivia, Chile, Colombia, Costa Rica, Cuba, Ecuador, El Salvador, España, Guatemala, Guinea Ecuatorial, Honduras, México, Nicaragua, Panamá, Paraguay, Perú, Puerto Rico, República Dominicana, Uruguay y Venezuela.
+
+```js
+montarCheckout(elemento, { pais: 'MX' })                 // uno solo: no se pregunta
+montarCheckout(elemento, { paises: ['CO', 'MX', 'ES'] }) // varios: sale una bandera para cambiar
+montarCheckout(elemento, { paises: 'todos' })
+```
+
+Con varios, empieza en el país de la persona según la zona horaria de su equipo. Si pones también `pais`, empieza siempre en ese.
+
+Con el país cambian la forma de escribir la dirección, las ciudades, el documento, el celular, la moneda, los medios de pago de ejemplo y los festivos. El código postal solo se pide en España, México y Puerto Rico.
 
 Cada carpeta funciona sola. Todas usan el mismo núcleo, que está en [core](core/README.md).
 
@@ -42,6 +56,17 @@ tiendaLocal({
 
 Sin `alPagar` el pago es una simulación.
 
+**Si vendes a varios países**, los precios no se convierten solos: se cobran en la moneda del primero. Para tener otros en un país, usa `porPais`:
+
+```js
+tiendaLocal({
+  catalogo: { camisa: { nombre: 'Camisa', precio: 90000 } },
+  porPais: {
+    MX: { catalogo: { camisa: { nombre: 'Camisa', precio: 400 } }, moneda: { prefijo: '$', decimales: 2, idioma: 'es-MX' } }
+  }
+})
+```
+
 > **Importante:** tu servidor debe volver a calcular precios, descuento, envío y total antes de cobrar. Lo que llega del navegador se puede alterar.
 
 ### 2. Tu servidor lleva el carrito
@@ -64,12 +89,14 @@ No vienen incluidas. Tu servidor crea el pago en la pasarela y responde `{ url }
 
 | Opción | Por defecto | Para qué |
 |---|---|---|
+| `pais` | `'CO'` | País, con su código |
+| `paises` | Solo `pais` | Lista de códigos o `'todos'` |
 | `nombre` | `'Awesome Store'` | Título de la franja superior |
 | `volver` | `'/'` | Enlace de "Volver a la tienda" |
 | `franja` | `true` | `false` si tu sitio ya tiene encabezado |
-| `documento` | `true` | `false` para no pedir documento |
+| `documento` | Según el país | `true` o `false` para decidirlo tú. Por defecto no se pide en España, México ni Puerto Rico |
 | `modo` | `'escribir'` | `'mapa'` para empezar en el mapa |
-| `origen` | `'Bogotá'` | Ciudad de donde sale el camión |
+| `origen` | La capital | Ciudad de donde sale el camión |
 | `bancos` | Los principales | Lista para PSE |
 | `llave` | `'awesome-checkout'` | Nombre del guardado en el navegador |
 | `tienda` | Demostración | El conector |
@@ -93,4 +120,6 @@ En el CSS de tu sitio, después del CSS del checkout:
 
 - **Mapa:** usa los servicios públicos de OpenStreetMap, que sirven para probar y para poco tráfico. Con más ventas, contrata un proveedor y cambia las direcciones en `core/src/direccion/mapa.js`.
 - **Datos personales:** lo escrito se guarda 7 días en el navegador de la persona, sin datos de pago, y se borra al comprar. Menciónalo en tu política de datos.
-- **Festivos:** la fecha de llegada solo descuenta los festivos de fecha fija. Agrega los demás en `core/src/pedido/fechas.js`.
+- **Festivos:** la fecha de llegada solo descuenta los festivos de fecha fija. Agrega los demás en el archivo de tu país, en `core/src/paises/`.
+- **Medios de pago:** los que salen en cada país son ejemplos. Pon en `pagos` los que tu pasarela acepte.
+- **Documentos:** se revisa el dígito de verificación donde existe. En Ecuador, Guatemala, Paraguay, República Dominicana y el RIF de Venezuela solo avisa, porque hay documentos reales que no lo cumplen.

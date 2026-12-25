@@ -1,5 +1,6 @@
 /** Utilidades pequeñas que usa todo el checkout. */
 import { R, T } from './estado.js';
+import { pais } from './paises/index.js';
 
 /** Busca SIEMPRE dentro del checkout, nunca en el resto de la página. */
 export const $ = (s, r = R) => r.querySelector(s);
@@ -9,14 +10,15 @@ export const $$ = (s, r = R) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Minúsculas y sin tildes, sin cambiar el largo del texto (así se pueden comparar posiciones). */
-export const norm = s => [...String(s ?? '').normalize('NFC')].map(c => c.normalize('NFD')[0]).join('').toLowerCase();
+export function norm(s) { return [...String(s ?? '').normalize('NFC')].map(c => c.normalize('NFD')[0]).join('').toLowerCase(); } // con `function` porque paises/ la usa al cargar
 
 export const digitos = s => String(s || '').replace(/\D/g, '');
 
-/** Precio con el formato de la tienda. Por defecto, pesos sin decimales: $219.000 */
-export function dinero(n) {
-  const { prefijo = '$', sufijo = '', decimales = 0, idioma = 'es-CO' } = T?.moneda || {};
-  return prefijo + Number(n || 0).toLocaleString(idioma, { minimumFractionDigits: decimales, maximumFractionDigits: decimales }) + sufijo;
+/** Precio con el formato de la tienda o, si no dice, el del país: $219.000, S/ 82.00, 19,50 €. `auto`: sin centavos cuando son cero. */
+export const dinero = n => formatear(n, T?.moneda || pais().moneda);
+export function formatear(n, { prefijo = '$', sufijo = '', decimales = 0, auto = false, idioma = 'es-CO' }) {
+  n = Number(n || 0); const d = auto && Number.isInteger(+n.toFixed(decimales)) ? 0 : decimales;
+  return prefijo + n.toLocaleString(idioma, { minimumFractionDigits: d, maximumFractionDigits: d }) + sufijo;
 }
 
 /** true si la persona pidió menos movimiento en su sistema. */

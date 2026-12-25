@@ -6,10 +6,11 @@
  * Tu servidor debe volver a calcular precios, descuentos y envío antes de cobrar.
  */
 import { llegada } from '../pedido/fechas.js';
-import { PRINCIPALES, REMOTOS } from '../datos/colombia.js';
+import { PAISES } from '../paises/index.js';
+import { formatear } from '../util.js';
 
 const DEMO = {
-  // precio en pesos. `foto` es la dirección de una imagen; `dibujo` y `color` son solo para la demo
+  // precio en pesos colombianos: la demo lo convierte a la moneda de cada país. `foto` es la dirección de una imagen; `dibujo` y `color` son solo para la demo
   catalogo: {
     camiseta: { nombre: 'Camiseta básica de algodón', precio: 89000, opcion: 'Talla', variantes: ['S', 'M', 'L', 'XL'], color: '#4b5a55', dibujo: '<path d="M8 3 2 6.5 4 11l2.5-1v11h11V10l2.5 1 2-4.500L16 3a4 4 0 0 1-8 0Z"/>' },
     gorra: { nombre: 'Gorra clásica', precio: 65000, opcion: 'Color', variantes: ['Azul', 'Negro', 'Beige'], color: '#1d5f8a', dibujo: '<path d="M3 15a8 8 0 0 1 16 0v1H3v-1Z"/><path d="M11 16h8c2 0 3.5 1 3.5 2H14c-1.5 0-3-1-3-2Z"/>' },
@@ -24,24 +25,32 @@ const DEMO = {
 };
 
 /** Costo y días hábiles [mínimo, máximo] según la ciudad. Pasa tu propia función en `tarifas`. */
-function tarifasDemo({ ciudad, departamento }) {
-  if (ciudad === 'Bogotá') return [{ id: 'std', nombre: 'Estándar', costo: 8000, dias: [1, 2] }, { id: 'exp', nombre: 'Exprés', costo: 15000, dias: [1, 1] }];
-  if (REMOTOS.includes(departamento)) return [{ id: 'std', nombre: 'Estándar', costo: 28000, dias: [5, 8] }];
-  if (PRINCIPALES.includes(ciudad)) return [{ id: 'std', nombre: 'Estándar', costo: 12000, dias: [2, 4] }, { id: 'exp', nombre: 'Exprés', costo: 24000, dias: [1, 2] }];
+function tarifasDemo({ pais, ciudad, departamento }) {
+  const p = PAISES[pais];
+  if (ciudad === p.capital) return [{ id: 'std', nombre: 'Estándar', costo: 8000, dias: [1, 2] }, { id: 'exp', nombre: 'Exprés', costo: 15000, dias: [1, 1] }];
+  if (p.remotos.includes(departamento)) return [{ id: 'std', nombre: 'Estándar', costo: 28000, dias: [5, 8] }];
+  if (p.principales.includes(ciudad)) return [{ id: 'std', nombre: 'Estándar', costo: 12000, dias: [2, 4] }, { id: 'exp', nombre: 'Exprés', costo: 24000, dias: [1, 2] }];
   return [{ id: 'std', nombre: 'Estándar', costo: 16000, dias: [3, 5] }, { id: 'exp', nombre: 'Exprés', costo: 30000, dias: [2, 3] }];
 }
 
 export function tiendaLocal(opciones = {}) {
-  const c = { ...DEMO, tarifas: tarifasDemo, nota: 'IVA incluido', moneda: null, alPagar: null, ...opciones };
-  const pesos = n => '$' + n.toLocaleString('es-CO');
-  const real = !!c.alPagar;
-  const pagos = c.pagos || [
-    { id: 'nequi', nombre: 'Nequi', porque: 'Apruebas en tu celular', formulario: 'nequi' },
-    { id: 'pse', nombre: 'PSE', porque: 'Directo desde tu banco', formulario: 'pse' },
-    { id: 'tarjeta', nombre: 'Tarjeta', porque: 'Débito, crédito o en cuotas', formulario: real ? '' : 'tarjeta' }, // de verdad, la tarjeta se escribe en la pasarela
-    { id: 'entrega', nombre: 'Contra entrega', porque: `Pagas al recibir${c.recargoEntrega ? `, ${pesos(c.recargoEntrega)} más` : ''}`, formulario: 'entrega' }
-  ];
-  let carrito = c.carrito.map(x => ({ ...x })), cupon = '', destino = null, envio = 'std', medio = '';
+  const { porPais = {}, ...comunes } = opciones, real = !!comunes.alPagar;
+  let c, pagos, pais, base, carrito = null;
+
+  /** Precio de demostración en la moneda del país: 89.000 pesos -> 400 pesos mexicanos. */
+  const convertir = n => { const { f, paso } = PAISES[pais].demo; return Math.max(paso, Math.round(n * f / paso) * paso); };
+  /** Arma los ajustes del país: los de fábrica, los tuyos y los de `porPais`. */
+  function ponerPais(codigo) {
+    pais = codigo; const P = PAISES[pais], tuyos = { ...comunes, ...porPais[pais] };
+    const demo = { ...DEMO, gratisDesde: convertir(DEMO.gratisDesde), recargoEntrega: convertir(DEMO.recargoEntrega), catalogo: Object.fromEntries(Object.entries(DEMO.catalogo).map(([k, p]) => [k, { ...p, precio: convertir(p.precio) }])) };
+    // Con productos tuyos, la moneda es la del primer país salvo que digas otra: los precios no se convierten solos
+    const moneda = tuyos.moneda || (tuyos.catalogo ? PAISES[base].moneda : P.moneda);
+    c = { ...demo, ...(tuyos.catalogo ? { gratisDesde: 0, recargoEntrega: 0 } : {}), tarifas: d => tarifasDemo(d).map(t => ({ ...t, costo: tuyos.catalogo && base === 'CO' ? t.costo : convertir(t.costo) })), nota: P.nota, ...tuyos, moneda };
+    pagos = c.pagos || P.pagos.map(m => ({ ...m, formulario: real && m.formulario === 'tarjeta' ? '' : m.formulario })); // de verdad, la tarjeta se escribe en la pasarela
+    pagos = pagos.map(m => m.formulario === 'entrega' && !m.porque ? { ...m, porque: `Pagas al recibir${c.recargoEntrega ? `, ${formatear(c.recargoEntrega, moneda)} más` : ''}` } : m);
+    carrito ||= c.carrito.map(x => ({ ...x }));
+  }
+  let cupon = '', destino = null, envio = 'std', medio = '';
 
   const unico = p => !p.variantes?.length;
   const ficha = id => {
@@ -56,7 +65,7 @@ export function tiendaLocal(opciones = {}) {
 
   function estado() {
     const lineas = carrito.map((i, k) => { const f = ficha(i.id); if (f.opciones) f.opciones.actual = i.variante; return { ...f, clave: String(k), detalle: i.variante || '', cantidad: i.cantidad }; });
-    const subtotal = lineas.reduce((n, l) => n + l.precio * l.cantidad, 0), descuento = Math.round(subtotal * (c.cupones[cupon] || 0));
+    const subtotal = lineas.reduce((n, l) => n + l.precio * l.cantidad, 0), u = 10 ** (c.moneda.auto ? 0 : c.moneda.decimales || 0), descuento = Math.round(subtotal * (c.cupones[cupon] || 0) * u) / u;
     let envios = null;
     if (destino) {
       const gratis = c.gratisDesde && subtotal >= c.gratisDesde;
@@ -73,13 +82,16 @@ export function tiendaLocal(opciones = {}) {
 
   return {
     demo: !real,
-    async cargar(guardado) {
+    async cargar(guardado, donde = {}) {
+      base = donde.base || 'CO'; ponerPais(donde.pais || base);
       if (guardado) {
         carrito = guardado.carrito.filter(i => { const p = c.catalogo[i.id]; return p && i.cantidad > 0 && (unico(p) || p.variantes.includes(i.variante)); });
         cupon = c.cupones[guardado.cupon] ? guardado.cupon : ''; envio = guardado.envio; medio = '';
       }
       return estado();
     },
+    /** Cambia el país de la entrega: moneda, medios de pago y ajustes de `porPais`. */
+    async pais(codigo) { ponerPais(codigo); destino = null; medio = ''; return estado(); },
     async editar(clave, { cantidad, opcion }) {
       if (cantidad < 1) carrito.splice(+clave, 1);
       else { const i = carrito[+clave]; i.cantidad = cantidad; if (!unico(c.catalogo[i.id])) i.variante = opcion; }

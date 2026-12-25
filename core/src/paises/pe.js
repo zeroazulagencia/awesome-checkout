@@ -1,0 +1,17 @@
+/** Perú */
+import { rucPe } from './documentos.js';
+export default {
+  nombre: 'Perú', capital: 'Lima', zona: /America\/Lima/, vecinos: ['VE', 'EC', 'CL'], caja: [-81.4, -18.4, -68.6, 0], centro: [-12.08, -77.04], shopify: 'PE-',
+  regiones: {
+    'Lima|LMA': 'Lima, Miraflores, San Isidro, Santiago de Surco, San Borja, La Molina, Barranco, Jesús María, Lince, Magdalena del Mar, Pueblo Libre, San Miguel, Surquillo, Chorrillos, San Juan de Lurigancho, San Martín de Porres, Los Olivos, Comas, Independencia, Ate, Santa Anita, El Agustino, La Victoria, Breña, Rímac, San Luis, San Juan de Miraflores, Villa María del Triunfo, Villa El Salvador, Carabayllo, Puente Piedra, Lurín, Chaclacayo, Lurigancho, Pachacámac, Ancón',
+    'Lima Provincias|LIM': 'Huacho, Cañete, Huaral, Barranca', 'Callao|CAL': 'Callao, Bellavista, La Perla, La Punta, Ventanilla, Carmen de la Legua, Mi Perú', 'Amazonas|AMA': 'Chachapoyas, Bagua Grande', 'Áncash|ANC': 'Huaraz, Chimbote, Nuevo Chimbote', 'Apurímac|APU': 'Abancay, Andahuaylas', 'Arequipa|ARE': 'Arequipa, Cayma, Yanahuara, Cerro Colorado, José Luis Bustamante y Rivero, Paucarpata, Camaná, Mollendo', 'Ayacucho|AYA': 'Ayacucho, Huanta', 'Cajamarca|CAJ': 'Cajamarca, Jaén, Chota',
+    'Cusco|CUS': 'Cusco, Wanchaq, San Sebastián, San Jerónimo, Urubamba, Quillabamba, Sicuani', 'Huancavelica|HUV': 'Huancavelica', 'Huánuco|HUC': 'Huánuco, Tingo María, Amarilis', 'Ica|ICA': 'Ica, Chincha Alta, Pisco, Nasca', 'Junín|JUN': 'Huancayo, El Tambo, Tarma, La Oroya, Satipo, La Merced', 'La Libertad|LAL': 'Trujillo, Víctor Larco Herrera, Huanchaco, Chepén, Pacasmayo', 'Lambayeque|LAM': 'Chiclayo, Lambayeque, José Leonardo Ortiz, Pimentel, Ferreñafe', 'Loreto|LOR': 'Iquitos, Punchana, Yurimaguas',
+    'Madre de Dios|MDD': 'Puerto Maldonado', 'Moquegua|MOQ': 'Moquegua, Ilo', 'Pasco|PAS': 'Cerro de Pasco, Oxapampa', 'Piura|PIU': 'Piura, Castilla, Sullana, Talara, Paita, Máncora, Catacaos', 'Puno|PUN': 'Puno, Juliaca', 'San Martín|SAM': 'Moyobamba, Tarapoto, Juanjuí', 'Tacna|TAC': 'Tacna', 'Tumbes|TUM': 'Tumbes', 'Ucayali|UCA': 'Pucallpa'
+  },
+  sinonimos: { surco: 'Santiago de Surco', cuzco: 'Cusco', magdalena: 'Magdalena del Mar', sjl: 'San Juan de Lurigancho', smp: 'San Martín de Porres', sjm: 'San Juan de Miraflores', ves: 'Villa El Salvador' }, otrasRegiones: { cuzco: 'Cusco', 'lima metropolitana': 'Lima' },
+  remotos: ['Loreto', 'Madre de Dios', 'Ucayali', 'Amazonas'], cp: { re: /\b\d{5}\b/, ej: '15074' }, ejemplo: 'av larco 345 dpto 502 miraflores', extra: 'Dpto, urbanización o referencia', cel: '912 345 678',
+  moneda: { prefijo: 'S/ ', decimales: 2, idioma: 'es-PE' }, nota: 'IGV incluido', demo: { f: .00093, paso: 1 },
+  documentos: { DNI: { n: 'DNI', ej: '45678901', min: 8, max: 8 }, CE: { n: 'Carné de extranjería', es: /^\d{9}$/, min: 9, max: 12, letras: true }, RUC: { n: 'RUC', es: /^\d{10,}$/, min: 11, max: 11, revisar: rucPe } },
+  pagos: [{ id: 'yape', nombre: 'Yape', porque: 'Apruebas en tu celular', formulario: 'celular' }, { id: 'plin', nombre: 'Plin', porque: 'Desde la app de tu banco', formulario: 'celular' }, { id: 'tarjeta', nombre: 'Tarjeta', porque: 'Débito, crédito o en cuotas', formulario: 'tarjeta' }, { id: 'pagoefectivo', nombre: 'PagoEfectivo', porque: 'En agentes o banca móvil' }],
+  correos: ['hotmail.com.pe', 'yahoo.com.pe', 'outlook.com.pe', 'pucp.edu.pe'], festivos: ['1-1', '5-1', '6-7', '6-29', '7-23', '7-28', '7-29', '8-6', '8-30', '10-8', '11-1', '12-8', '12-9', '12-25']
+};

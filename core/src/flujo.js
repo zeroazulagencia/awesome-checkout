@@ -5,6 +5,8 @@
 import { $, calma } from './util.js';
 import { entrar, rebote } from './animar.js';
 import { envioElegido, op, S, T } from './estado.js';
+import { bandera, CEL } from './persona/celular.js';
+import { pais } from './paises/index.js';
 import { direccion } from './direccion/index.js';
 import { errorDe } from './persona/index.js';
 import { pintarEnvio } from './pedido/envio.js';
@@ -12,21 +14,25 @@ import { pintarPago } from './pedido/pago.js';
 
 /** id, título, campo al que apunta el título y err(): qué falta, o '' si ya está bien. */
 export let BLOQUES = [];
+/** El documento se pide donde se acostumbra, salvo que la tienda decida otra cosa. */
+export const pideDoc = () => op.documento ?? pais().pideDocumento !== false;
 const crearBloques = () => [
   { id: 'dir', t: 'Dirección', err: () => direccion().falta },
   { id: 'name', t: 'Nombre', campo: 'w-name', err: () => errorDe('name') },
-  { id: 'phone', t: 'Celular', err: () => errorDe('phone') },
-  op.documento && { id: 'doc', t: 'Documento', campo: 'w-doc', err: () => errorDe('doc') },
+  { id: 'phone', t: CEL(), err: () => errorDe('phone') },
+  pideDoc() && { id: 'doc', t: 'Documento', campo: 'w-doc', err: () => errorDe('doc') },
   { id: 'email', t: 'Correo', campo: 'w-email', err: () => errorDe('email') },
   { id: 'envio', t: 'Envío', err: () => envioElegido() ? '' : T.envios ? 'No hay envíos a esa ciudad.' : 'Falta calcular el envío.' },
   { id: 'pago', t: 'Pago', err: () => S.pay ? '' : 'Elige un medio de pago.' }
 ].filter(Boolean);
 
-const BOTON_MAPA = '<button type="button" id="verMapa" class="ml-auto grid size-11 place-items-center rounded-lg border border-line bg-white text-via hover:border-via aria-pressed:border-via aria-pressed:bg-via aria-pressed:text-white" aria-label="Usar el mapa" title="Usar el mapa"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></button>';
+/** Solo aparece si la tienda entrega en más de un país. */
+const botonPais = () => op.lista.length < 2 ? '' : `<button type="button" id="verPais" class="grid size-11 place-items-center rounded-lg border border-line bg-white text-2xl leading-none hover:border-via" aria-label="País: ${pais().nombre}. Cambiar" title="${pais().nombre}"><span aria-hidden="true">${bandera(pais().codigo)}</span></button>`;
+const BOTON_MAPA = '<button type="button" id="verMapa" class="grid size-11 place-items-center rounded-lg border border-line bg-white text-via hover:border-via aria-pressed:border-via aria-pressed:bg-via aria-pressed:text-white" aria-label="Usar el mapa" title="Usar el mapa"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></button>';
 
 export function pintarFlujo() {
   BLOQUES = crearBloques(); abiertos = 0; clearTimeout(reloj);
-  $('#flujo').innerHTML = BLOQUES.map(b => `<section id="b-${b.id}" data-b="${b.id}" hidden class="pb-10"><div class="mb-4 flex items-center gap-3"><h2 tabindex="-1" class="text-xl font-extrabold leading-tight sm:text-2xl">${b.campo ? `<label for="${b.campo}">${b.t}</label>` : b.t}</h2><span data-ok hidden class="grid size-7 shrink-0 place-items-center rounded-full bg-via text-white">${VISTO}</span>${b.id === 'dir' ? BOTON_MAPA : ''}</div><div data-body></div><p data-err class="err empty:hidden" role="alert"></p></section>`).join('') + '<p id="aviso" class="sr-only" aria-live="polite"></p>';
+  $('#flujo').innerHTML = BLOQUES.map(b => `<section id="b-${b.id}" data-b="${b.id}" hidden class="pb-10"><div class="mb-4 flex items-center gap-3"><h2 tabindex="-1" class="text-xl font-extrabold leading-tight sm:text-2xl">${b.campo ? `<label for="${b.campo}">${b.t}</label>` : b.t}</h2><span data-ok hidden class="grid size-7 shrink-0 place-items-center rounded-full bg-via text-white">${VISTO}</span>${b.id === 'dir' ? `<div class="ml-auto flex gap-2">${botonPais()}${BOTON_MAPA}</div>` : ''}</div><div data-body></div><p data-err class="err empty:hidden" role="alert"></p></section>`).join('') + '<p id="aviso" class="sr-only" aria-live="polite"></p>';
   eventosFlujo();
 }
 export const pararFlujo = () => clearTimeout(reloj);

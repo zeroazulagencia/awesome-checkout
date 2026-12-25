@@ -1,6 +1,7 @@
 /** Envío: el camión que avanza hasta el día de entrega y las opciones con precio y fecha. */
 import { $, dinero, esc } from '../util.js';
 import { envioElegido, op, T } from '../estado.js';
+import { pais } from '../paises/index.js';
 import { cuerpo } from '../flujo.js';
 import { direccion } from '../direccion/index.js';
 import { cambiar } from './index.js';
@@ -26,6 +27,6 @@ function camino(o, sel) {
   return `<div aria-hidden="true">
       <div class="relative mt-14 h-7 rounded-md bg-ink">${puntos}
         <div class="camion absolute bottom-3 -translate-x-1/2" data-a="${pos(min)}" style="left:${camionEn}%"><svg class="h-11 w-16" viewBox="0 0 64 44"><rect x="2" y="6" width="38" height="27" rx="3" fill="var(--color-via)"/><path d="M42 14h10l9 10v9H42z" fill="var(--color-sol)"/><path d="M46 18h5l5 6H46z" fill="#fff"/><circle cx="14" cy="35" r="6.5" fill="var(--color-ink)" stroke="#fff" stroke-width="2.5"/><circle cx="49" cy="35" r="6.5" fill="var(--color-ink)" stroke="#fff" stroke-width="2.5"/></svg></div></div>
-      <div class="mt-2 flex justify-between text-sm font-semibold"><span>${esc(op.origen)}</span><span>${esc(direccion().city)}</span></div>
+      <div class="mt-2 flex justify-between text-sm font-semibold"><span>${esc(op.origen || pais().capital)}</span><span>${esc(direccion().city)}</span></div>
     </div>`;
 }

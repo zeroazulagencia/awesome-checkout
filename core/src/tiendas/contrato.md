@@ -6,11 +6,12 @@ Todas son `async`. Si algo falla, lanza `new Error('mensaje para la persona')`.
 
 | Función | Cuándo se llama | Responde |
 |---|---|---|
-| `cargar(guardado)` | Al abrir | Estado |
+| `cargar(guardado, { pais, base })` | Al abrir. `pais` es el de la entrega; `base`, el de tu tienda | Estado |
+| `pais(codigo)` *(opcional)* | Cambia el país de la entrega, por si cambian precios, moneda o medios | Estado |
 | `editar(clave, { cantidad, opcion })` | Cambia un producto. `cantidad: 0` lo quita | Estado |
 | `agregar(id, { cantidad, opcion, posicion })` | Agrega el sugerido o deshace un borrado | Estado |
 | `cupon(codigo)` | Aplica un código. `''` lo quita | Estado |
-| `destino({ ciudad, departamento, linea, extra })` | Cambia la ciudad. `null` si la borró | Estado |
+| `destino({ pais, ciudad, departamento, codigoPostal, linea, extra })` | Cambia la ciudad. `null` si la borró | Estado |
 | `envio(id)` | Elige un envío | Estado |
 | `medio(id)` *(opcional)* | Elige un medio de pago, por si hay recargo | Estado |
 | `opciones(producto)` *(opcional)* | Abre "Cambiar" y el producto no trae `opciones` | `{ titulo, actual, lista }` o `null` |
@@ -37,25 +38,34 @@ Todas son `async`. Si algo falla, lanza `new Error('mensaje para la persona')`.
     llega: 'mié 30 dic', dias: [2, 4] // días hábiles; sin `dias` no sale el camión
   }],                       // null: todavía no hay ciudad. []: no hay envíos a esa ciudad
   envio: 'std',
-  pagos: [{ id: 'nequi', nombre: 'Nequi', porque: 'Apruebas en tu celular', formulario: 'nequi', boton: '' }],
+  pagos: [{ id: 'nequi', nombre: 'Nequi', porque: 'Apruebas en tu celular', formulario: 'celular', boton: '' }],
   cupon: '', nota: 'IVA incluido',
   gratis: { desde: 250000, sugerido: producto }, // o null
-  moneda: { prefijo: '$', sufijo: '', decimales: 0, idioma: 'es-CO' } // o null
+  moneda: { prefijo: '$', sufijo: '', decimales: 0, idioma: 'es-CO' } // null: la del país
 }
 ```
 
-`formulario` puede ser `'nequi'`, `'pse'`, `'entrega'` o vacío, si se paga en la página de la pasarela.
+`formulario` puede ser:
+
+- `'celular'`: pide el número (Nequi, Yape, Bizum, SINPE Móvil...).
+- `'banco'`: pide elegir banco (PSE).
+- `'entrega'`: se paga al recibir.
+- vacío: se paga en la página de la pasarela.
+
+`'nequi'` y `'pse'` siguen funcionando como `'celular'` y `'banco'`.
 
 ## Pedido
 
 ```js
 {
   persona: { nombre: 'Juan Andrés', apellido: 'Vélez', correo, celular: '+573001234567', documento: { tipo: 'CC', numero: '1020345678' } },
-  direccion: { linea: 'Carrera 42D # 50 Sur-40', extra: 'Casa 117', ciudad: 'Envigado', departamento: 'Antioquia', pais: 'CO', lat, lng }, // lat y lng solo con el mapa
+  direccion: { linea: 'Carrera 42D # 50 Sur-40', extra: 'Casa 117', ciudad: 'Envigado', departamento: 'Antioquia', codigoPostal: '', pais: 'CO', lat, lng }, // lat y lng solo con el mapa
   envio: { id, nombre, costo }, pago: { id, banco, celular },
   lineas: [{ id, nombre, detalle, cantidad, precio }], cupon, totales
 }
 ```
+
+`departamento` es el estado, la provincia o la región. `codigoPostal` solo es obligatorio en España, México y Puerto Rico. Para convertir la región al código de cada plataforma: `codigoRegion('MX', 'Jalisco', 'shopify')` responde `'JAL'`.
 
 ## Resultado
 

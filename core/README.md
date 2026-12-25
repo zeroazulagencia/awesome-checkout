@@ -10,7 +10,11 @@ npm install
 npm run construir
 ```
 
-Eso genera `dist/` y actualiza la copia de cada versión. **Cambia siempre `src/`**: las copias se sobrescriben.
+```bash
+npm run probar
+```
+
+`probar` revisa direcciones, documentos y celulares de los 21 países. `construir` genera `dist/` y actualiza la copia de cada versión. **Cambia siempre `src/`**: las copias se sobrescriben.
 
 | Archivo | Qué hace |
 |---|---|
@@ -20,11 +24,12 @@ Eso genera `dist/` y actualiza la copia de cada versión. **Cambia siempre `src/
 | `src/direccion/` | Leer la dirección, corregir la ciudad, mapa |
 | `src/persona/` | Nombre, celular, documento y correo |
 | `src/pedido/` | Carrito, envío, fechas y pago |
-| `src/datos/` | Ciudades de Colombia, nombres y dominios de correo |
+| `src/paises/` | Un archivo por país: ciudades, documentos, moneda, pagos y festivos. `index.js` explica cómo agregar otro |
+| `src/datos/` | Nombres y dominios de correo |
 | `src/tiendas/` | Conectores. [contrato.md](src/tiendas/contrato.md) explica cómo hacer otro |
 | `src/guardado.js` | Guardado automático |
 | `src/relevo.js` | Botón de pagar que aparece cuando el otro no se ve |
 | `estilos.css` | Colores y estilos |
 | `tipos.d.ts` | Tipos para TypeScript |
 
-Pesa unos 180 KB comprimido; la mayor parte son las reglas de celulares de todos los países.
+Pesa unos 195 KB comprimido; la mayor parte son las reglas de celulares de todos los países.

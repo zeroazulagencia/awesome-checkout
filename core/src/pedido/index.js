@@ -27,6 +27,6 @@ export async function cambiar(fn) {
 let ultima = '';
 export const olvidarDestino = () => { ultima = ''; S.quitado = null; };
 export function avisarDestino(a) {
-  const k = a.city + '|' + a.dept; if (k === ultima || (!a.city && !ultima)) return; ultima = k;
-  cambiar(t => t.destino(a.city ? { ciudad: a.city, departamento: a.dept, linea: a.line, extra: a.extra } : null));
+  const k = [a.city, a.dept, a.cp].join('|'); if (k === ultima || (!a.city && (!ultima || ultima === '||'))) return; ultima = k;
+  cambiar(t => t.destino(a.city ? { pais: S.pais, ciudad: a.city, departamento: a.dept, codigoPostal: a.cp, linea: a.line, extra: a.extra } : null));
 }
