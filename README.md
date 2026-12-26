@@ -123,3 +123,13 @@ En el CSS de tu sitio, después del CSS del checkout:
 - **Festivos:** la fecha de llegada solo descuenta los festivos de fecha fija. Agrega los demás en el archivo de tu país, en `core/src/paises/`.
 - **Medios de pago:** los que salen en cada país son ejemplos. Pon en `pagos` los que tu pasarela acepte.
 - **Documentos:** se revisa el dígito de verificación donde existe. En Ecuador, Guatemala, Paraguay, República Dominicana y el RIF de Venezuela solo avisa, porque hay documentos reales que no lo cumplen.
+
+## Licencia
+
+El código de Awesome Checkout tiene licencia [MIT](LICENSE): puedes usarlo, modificarlo y venderlo, también en proyectos comerciales, si conservas el aviso de copyright.
+
+Los archivos compilados incluyen librerías de terceros, que conservan su propia licencia:
+
+- **GSAP:** [licencia estándar de GSAP](https://gsap.com/standard-license). No es MIT: es gratis también para uso comercial, pero no permite usarla en herramientas para crear animaciones sin código que compitan con Webflow.
+- **Leaflet:** BSD de 2 cláusulas.
+- **libphonenumber-js y Tailwind CSS:** MIT.
